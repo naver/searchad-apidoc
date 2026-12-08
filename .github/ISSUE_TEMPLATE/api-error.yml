@@ -1,0 +1,141 @@
+name: API 오류·동작 문의
+description: API 호출이 실패하거나 결과가 예상과 다를 때, 원인 확인에 필요한 정보를 적어 주세요.
+title: "[오류 문의] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        이 저장소는 공개되어 있어 누구나 이슈를 볼 수 있습니다. 아래 정보는 **적지 말아 주세요.**
+        - API 키(액세스 라이선스), 비밀키, `X-Signature` 값
+        - 광고계정 번호
+        - 네이버 아이디, 이름, 연락처
+
+        응답 헤더의 `X-Transaction-ID` 가 있으면 계정 정보 없이도 해당 요청을 찾을 수 있습니다. `X-Transaction-ID` 가 없을 때만 CUSTOMER_ID 를 적어 주세요.
+        요청 기록은 일정 기간만 보관되므로, 문제가 생기면 되도록 빨리 등록해 주세요.
+        오류 코드의 뜻은 [오류 코드 표](https://github.com/naver/searchad-apidoc/blob/master/NaverSA_API_Error_Code_MAP.md)에서 먼저 확인할 수 있습니다.
+
+  - type: input
+    id: transaction-id
+    attributes:
+      label: X-Transaction-ID
+      description: "응답 헤더의 X-Transaction-ID 값입니다. 여러 건이면 쉼표로 구분해 주세요. 응답을 받지 못했다면 '없음' 이라고 적어 주세요."
+    validations:
+      required: true
+
+  - type: input
+    id: customer-id
+    attributes:
+      label: CUSTOMER_ID (X-Transaction-ID 가 없을 때만)
+      description: "X-Transaction-ID 를 적었다면 비워 두세요. CUSTOMER_ID 는 SA API 사용관리 화면에서 확인할 수 있으며, 광고계정 번호와 다른 값입니다."
+
+  - type: input
+    id: occurred-at
+    attributes:
+      label: 발생 시각 (KST)
+      description: 요청을 보낸 시각을 초 단위까지 적어 주세요.
+      placeholder: "2026-12-08 11:15:01"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: api-area
+    attributes:
+      label: API 분류
+      options:
+        - 인증·서명 (403 등)
+        - 캠페인
+        - 광고그룹
+        - 키워드
+        - 소재·확장 소재
+        - 타겟팅 (Criterion·Target)
+        - 예산·비즈머니
+        - 통계 (Stat)
+        - 대용량 보고서·마스터 보고서
+        - 키워드 도구 (keywordstool)
+        - 예상 입찰가 (estimate)
+        - 계정 (AdAccounts, ManagerAccounts)
+        - 기타
+    validations:
+      required: true
+
+  - type: input
+    id: endpoint
+    attributes:
+      label: 요청 메서드와 경로
+      description: 쿼리 문자열까지 그대로 적어 주세요.
+      placeholder: "POST /ncc/keywords?nccAdgroupId=grp-a001-01-000000000000000"
+    validations:
+      required: true
+
+  - type: textarea
+    id: target-ids
+    attributes:
+      label: 대상 캠페인·광고그룹·키워드 ID
+      description: "요청이 가리키는 캠페인(cmp-), 광고그룹(grp-), 키워드(nkw-) ID 를 적어 주세요. 경로나 본문에 이미 들어 있다면 비워 두어도 됩니다."
+
+  - type: textarea
+    id: request-body
+    attributes:
+      label: 요청 본문
+      description: "인증 헤더(X-API-KEY, X-Signature)는 빼고 본문만 붙여 주세요. 본문이 없는 요청이면 비워 두세요."
+      render: json
+
+  - type: input
+    id: http-status
+    attributes:
+      label: HTTP 상태 코드
+      placeholder: "400"
+    validations:
+      required: true
+
+  - type: textarea
+    id: response-body
+    attributes:
+      label: 응답 본문
+      description: "오류 응답이면 본문 전체(code, title, detail 등)를 붙여 주세요. 200 인데 결과가 예상과 다르면 항목별 resultStatus 가 보이도록 붙여 주세요."
+      render: json
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-actual
+    attributes:
+      label: 기대한 결과와 실제 결과
+      placeholder: |
+        기대한 결과: 키워드 6개 등록
+        실제 결과: 200 응답, 직후 GET 조회 결과 0건
+    validations:
+      required: true
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: 발생 빈도
+      options:
+        - 매번 발생
+        - 가끔 발생
+        - 한 번만 발생
+    validations:
+      required: true
+
+  - type: textarea
+    id: checked
+    attributes:
+      label: 직접 확인한 내용
+      description: "호출 직후 조회 결과, 광고주센터 화면과 변경 이력, 같은 시각에 보낸 다른 API 의 결과 등을 적어 주세요."
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 개발 환경
+      description: "사용 언어와 HTTP 라이브러리, 이 저장소의 샘플 코드 사용 여부를 적어 주세요. 인증 오류(403)라면 서명 문자열을 만드는 코드를 키 값을 지운 채로 붙여 주세요."
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 등록 전 확인
+      options:
+        - label: API 키, 비밀키, 서명 값을 지웠습니다.
+          required: true
+        - label: 광고계정 번호를 적지 않았고, CUSTOMER_ID 는 X-Transaction-ID 가 없을 때만 적었습니다.
+          required: true
